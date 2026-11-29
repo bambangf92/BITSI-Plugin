@@ -4,24 +4,35 @@ Setiap perubahan plugin punya satu [issue berlabel `update`](https://github.com/
 
 ## Aturan versi
 
-- **Rilis:** `vTAHUN.BULAN.TANGGAL`, misalnya `v2026.11.29`. Rilis kedua pada hari yang sama memakai akhiran `.1`, lalu `.2`, dan seterusnya.
-- **Versi widget** (`BITSI.version`): `TAHUN-BULAN-TANGGAL-vue`. Diubah bila kode widget berubah.
-- **Perubahan dokumentasi saja** tidak membuat rilis baru; entrinya mengacu ke rilis terakhir.
-- Tag yang sudah terbit tidak dipindahkan.
+Memakai [Semantic Versioning](https://semver.org/lang/id/) dengan format **`MAJOR.MINOR.PATCH`** (`x.y.z`).
 
-## v2026.11.29
+| Bagian | Dinaikkan bila | Contoh |
+|---|---|---|
+| **MAJOR** | Ada perubahan yang memutus kompatibilitas: API `window.BITSI`, isi `window.A11yPlusConfig`, nama berkas di `dist/`, atau kunci penyimpanan, sehingga pemasang harus menyesuaikan situsnya | `1.4.2` → `2.0.0` |
+| **MINOR** | Ada fitur atau opsi baru yang tetap kompatibel | `1.4.2` → `1.5.0` |
+| **PATCH** | Ada perbaikan bug yang tetap kompatibel | `1.4.2` → `1.4.3` |
 
-Versi widget: `2026-11-29-vue`
+- Menaikkan satu bagian mengembalikan bagian di kanannya ke 0.
+- Nomor yang sama dipakai di `BITSI.version`, `package.json`, dan tag rilis (`vx.y.z`). Build gagal bila `package.json` dan `BITSI.version` berbeda.
+- Perubahan dokumentasi saja tidak menaikkan versi.
+- Tag yang sudah terbit tidak dipindahkan atau dipakai ulang.
 
-### Dokumentasi (setelah tag, tanpa perubahan pada `dist/`)
+## 1.0.0 (2026-11-29)
 
-- Cara memakai lewat CDN atau unggahan sendiri di README ([#3](https://github.com/bambangf92/BITSI-Plugin/issues/3))
-- Berkas catatan perubahan dan aturan versi ([#3](https://github.com/bambangf92/BITSI-Plugin/issues/3))
+Versi pertama dengan penomoran `x.y.z`. Menggantikan penomoran tanggal `v2026.11.29` (versi widget `2026-11-29-vue`).
+
+### Fitur
+
+- Rilis publik pertama dengan lisensi MIT ([#1](https://github.com/bambangf92/BITSI-Plugin/issues/1))
 
 ### Perbaikan
 
 - Tautan biasa ke situs lain tidak lagi dianggap pengalih bahasa ([#2](https://github.com/bambangf92/BITSI-Plugin/issues/2))
 
-### Fitur
+### Dokumentasi
 
-- Rilis publik pertama dengan lisensi MIT ([#1](https://github.com/bambangf92/BITSI-Plugin/issues/1))
+- Cara memakai, catatan perubahan, dan aturan versi ([#3](https://github.com/bambangf92/BITSI-Plugin/issues/3))
+
+### Penomoran
+
+- `BITSI.version` kini `1.0.0` ([#4](https://github.com/bambangf92/BITSI-Plugin/issues/4))

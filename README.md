@@ -13,8 +13,8 @@ Pilih salah satu. Widget muncul sebagai tombol aksesibilitas di kiri bawah halam
 Tambahkan sebelum penutup `</body>`:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/bambangf92/BITSI-Plugin@v2026.11.29/dist/bitsi.js"
-  integrity="sha384-BAdk4smSQJHJRLRtwtSeyyEtcTO95grBxk43gMvtphzOuTKXgFWHZpwxu5La01Kr"
+<script src="https://cdn.jsdelivr.net/gh/bambangf92/BITSI-Plugin@v1.0.0/dist/bitsi.js"
+  integrity="sha384-aViqqaKWurIF0J+2ZleMJju2zvH1M+e5BcSEI3B5bRMZI0bCoH9iMTS8dmKKSfLU"
   crossorigin="anonymous" defer></script>
 ```
 
@@ -22,7 +22,7 @@ Berkas dilayani jsDelivr dari rilis GitHub ini, termasuk font disleksia. Peramba
 
 ### Cara 2: unggah ke situs sendiri
 
-1. Unduh `bitsi-plugin-v2026.11.29.zip` dari halaman [Releases](https://github.com/bambangf92/BITSI-Plugin/releases/latest).
+1. Unduh `bitsi-plugin-v1.0.0.zip` dari halaman [Releases](https://github.com/bambangf92/BITSI-Plugin/releases/latest).
 2. Ekstrak, lalu unggah `bitsi.js` dan folder `fonts/` ke satu folder di situs, misalnya `/a11y/`.
 3. Tambahkan sebelum penutup `</body>`:
 
@@ -42,7 +42,7 @@ Hapus baris skripnya. Untuk mencabut saat halaman berjalan, panggil `BITSI.destr
 
 ## Pembaruan
 
-Riwayat versi ada di [CHANGELOG.md](CHANGELOG.md) dan di [issue berlabel `update`](https://github.com/bambangf92/BITSI-Plugin/issues?q=label%3Aupdate).
+Versi memakai format `MAJOR.MINOR.PATCH` (`x.y.z`). Riwayat versi ada di [CHANGELOG.md](CHANGELOG.md) dan di [issue berlabel `update`](https://github.com/bambangf92/BITSI-Plugin/issues?q=label%3Aupdate).
 
 ## Konfigurasi
 

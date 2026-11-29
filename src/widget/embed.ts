@@ -12,7 +12,8 @@ import { DEFAULTS, snapshot, state, type State } from '@/engine/store'
 import widgetCss from './widget.css?inline'
 import BitsiWidget from './BitsiWidget.vue'
 
-export const VERSION = '2026-11-29-vue'
+// Semantic Versioning (x.y.z). Harus sama dengan "version" di package.json plugin; build gagal bila berbeda.
+export const VERSION = '1.0.0'
 
 // harus dibaca saat skrip sedang dievaluasi (untuk mencari folder fonts/ di samping berkas skrip)
 captureScriptSrc((document.currentScript as HTMLScriptElement | null)?.src || '')

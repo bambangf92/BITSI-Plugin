@@ -1,7 +1,7 @@
 {
   "name": "bitsi-plugin",
   "private": true,
-  "version": "2026.11.26",
+  "version": "1.0.0",
   "description": "BITSI (Barrier-free Interface Tools for Smart Inclusion): widget aksesibilitas web",
   "type": "module",
   "scripts": {

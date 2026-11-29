@@ -1,6 +1,6 @@
 // Membangun berkas sematan tunggal: dist/bitsi.js (+ salinan nama lama a11y-plus.js dan folder fonts/)
 import { fileURLToPath, URL } from 'node:url'
-import { copyFileSync, cpSync, mkdirSync } from 'node:fs'
+import { copyFileSync, cpSync, mkdirSync, readFileSync } from 'node:fs'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vite'
@@ -23,6 +23,14 @@ const copyExtras: Plugin = {
     cpSync(fileURLToPath(new URL('./public/fonts', import.meta.url)), out + '/fonts', { recursive: true })
     copyFileSync(out + '/bitsi.js', out + '/a11y-plus.js')
   },
+}
+
+// Nomor versi ada di dua tempat; build digagalkan bila keduanya tidak sama atau bukan x.y.z.
+const read = (p: string) => readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8')
+const pkgVersion = JSON.parse(read('./package.json')).version as string
+const widgetVersion = read('./src/widget/embed.ts').match(/VERSION = '([^']+)'/)?.[1]
+if (widgetVersion !== pkgVersion || !/^\d+\.\d+\.\d+$/.test(pkgVersion)) {
+  throw new Error(`Versi tidak valid: package.json=${pkgVersion}, embed.ts=${widgetVersion}. Keduanya harus sama dan berformat x.y.z.`)
 }
 
 export default defineConfig({
