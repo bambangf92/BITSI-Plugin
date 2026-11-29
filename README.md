@@ -40,6 +40,10 @@ Letakkan baris skrip di templat yang dipakai semua halaman (misalnya footer tema
 
 Hapus baris skripnya. Untuk mencabut saat halaman berjalan, panggil `BITSI.destroy()`.
 
+## Pembaruan
+
+Riwayat versi ada di [CHANGELOG.md](CHANGELOG.md) dan di [issue berlabel `update`](https://github.com/bambangf92/BITSI-Plugin/issues?q=label%3Aupdate).
+
 ## Konfigurasi
 
 Konfigurasi bersifat opsional dan ditulis sebelum skrip widget:
