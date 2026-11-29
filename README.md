@@ -32,7 +32,7 @@ Konfigurasi bersifat opsional dan ditulis sebelum skrip widget:
 
 ## Terjemahan dan privasi
 
-BITSI memakai pengalih bahasa milik situs bila ada. Bila tidak ada, BITSI memakai penerjemah bawaan peramban (diproses di perangkat). Cadangannya Google Translate: skrip Google baru dimuat setelah pengguna menyetujui, dan teks halaman dikirim ke Google. Pengaturan pengguna disimpan di `localStorage` peramban.
+BITSI memakai pengalih bahasa milik situs bila ada. Pengalih dikenali dari konfigurasi `siteLanguages`, `<link rel="alternate" hreflang>`, tautan ber-`hreflang`, atau tautan ke situs yang sama berpola `/lang/en` atau `?lang=en`. Bila pengalih Anda ada di domain atau subdomain lain, beri atribut `hreflang` atau isi `siteLanguages`. Bila tidak ada, BITSI memakai penerjemah bawaan peramban (diproses di perangkat). Cadangannya Google Translate: skrip Google baru dimuat setelah pengguna menyetujui, dan teks halaman dikirim ke Google. Pengaturan pengguna disimpan di `localStorage` peramban.
 
 ## Struktur folder
 

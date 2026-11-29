@@ -15,6 +15,18 @@ function readHtmlLang() { ui.htmlLang = (document.documentElement.getAttribute('
 interface SiteLangLink { href: string; el: HTMLAnchorElement | null }
 let siteLinks: Record<string, SiteLangLink> = {}
 
+/** bahasa tujuan sebuah tautan, atau '' bila bukan pengalih bahasa.
+ *  Tanpa atribut hreflang, pola alamat hanya dipercaya untuk tautan ke situs yang sama: banyak tautan ke situs
+ *  lain memakai parameter serupa (mis. profil Google Scholar "?hl=id") dan bukan pengalih bahasa situs ini. */
+function linkLang(a: HTMLAnchorElement): string {
+  let c = (a.getAttribute('hreflang') || '').toLowerCase().split('-')[0] || ''
+  if (!c && a.host === window.location.host) {
+    const m = (a.getAttribute('href') || '').match(LINK_RE)
+    if (m) c = m[1]!.toLowerCase()
+  }
+  return LANG_CODES.includes(c) ? c : ''
+}
+
 /** cari pengalih bahasa milik situs: konfigurasi, <link hreflang>, <a hreflang>, atau tautan /lang/en, ?lang=en */
 export function detectSiteLanguages() {
   const found: Record<string, SiteLangLink> = {}
@@ -28,9 +40,8 @@ export function detectSiteLanguages() {
   })
   document.querySelectorAll<HTMLAnchorElement>('a[href]').forEach((a) => {
     if (a.closest(HOST_TAG)) return
-    let c = (a.getAttribute('hreflang') || '').toLowerCase().split('-')[0] || ''
-    if (!c) { const m = (a.getAttribute('href') || '').match(LINK_RE); if (m) c = m[1]!.toLowerCase() }
-    if (c && LANG_CODES.includes(c) && (!found[c] || !found[c]!.el)) found[c] = { href: a.href, el: a }
+    const c = linkLang(a)
+    if (c && (!found[c] || !found[c]!.el)) found[c] = { href: a.href, el: a }
   })
   siteLinks = found
   const map: Record<string, string> = {}
@@ -65,9 +76,8 @@ export function watchSiteLanguage() {
   document.addEventListener('click', (e) => {
     const a = (e.target as HTMLElement | null)?.closest?.('a[href]') as HTMLAnchorElement | null
     if (!a || a.closest(HOST_TAG)) return
-    let c = (a.getAttribute('hreflang') || '').toLowerCase().split('-')[0] || ''
-    if (!c) { const m = (a.getAttribute('href') || '').match(LINK_RE); if (m) c = m[1]!.toLowerCase() }
-    if (c && LANG_CODES.includes(c)) ui.langHint = c
+    const c = linkLang(a)
+    if (c) ui.langHint = c
   }, true)
   detectSiteLanguages()
   window.addEventListener('load', detectSiteLanguages)
