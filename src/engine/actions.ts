@@ -65,10 +65,12 @@ export function saveCustom() {
 
 export function resetAll() {
   replaceState(resetState(state))
-  ui.fromSystem = false
+  // catatan "mengikuti preferensi perangkat" tampil bila Reset menyalakan sesuatu dari setelan perangkat
+  ui.fromSystem = !!(state.reduceMotion || state.highContrast)
   save()
   apply()
-  announce('Semua pengaturan dimatikan')
+  announce(state.reduceMotion ? 'Pengaturan dikembalikan; kurangi animasi tetap aktif mengikuti perangkat'
+    : state.highContrast ? 'Pengaturan dikembalikan ke bawaan perangkat' : 'Semua pengaturan dimatikan')
 }
 
 /** ukuran teks: langkah dihitung dari skala efektif agar tombol tidak terasa "macet" saat dibatasi */

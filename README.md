@@ -13,8 +13,8 @@ Pilih salah satu. Widget muncul sebagai tombol aksesibilitas di kiri bawah halam
 Tambahkan sebelum penutup `</body>`:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/bambangf92/BITSI-Plugin@v1.0.0/dist/bitsi.js"
-  integrity="sha384-aViqqaKWurIF0J+2ZleMJju2zvH1M+e5BcSEI3B5bRMZI0bCoH9iMTS8dmKKSfLU"
+<script src="https://cdn.jsdelivr.net/gh/bambangf92/BITSI-Plugin@v1.0.1/dist/bitsi.js"
+  integrity="sha384-8vX/UD0AByv9hhTYHI0NKEeBPQXH+8duPY5SuMYNgytgnomV+70TStncUF6+i6qa"
   crossorigin="anonymous" defer></script>
 ```
 
@@ -22,7 +22,7 @@ Berkas dilayani jsDelivr dari rilis GitHub ini, termasuk font disleksia. Peramba
 
 ### Cara 2: unggah ke situs sendiri
 
-1. Unduh `bitsi-plugin-v1.0.0.zip` dari halaman [Releases](https://github.com/bambangf92/BITSI-Plugin/releases/latest).
+1. Unduh `bitsi-plugin-v1.0.1.zip` dari halaman [Releases](https://github.com/bambangf92/BITSI-Plugin/releases/latest).
 2. Ekstrak, lalu unggah `bitsi.js` dan folder `fonts/` ke satu folder di situs, misalnya `/a11y/`.
 3. Tambahkan sebelum penutup `</body>`:
 

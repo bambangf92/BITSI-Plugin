@@ -182,11 +182,32 @@ function scalePx(eff: number, base: Map<HTMLElement, [number, number]>) {
     e.setAttribute('data-ap-fs', '')
   }
 }
+// Transisi situs (mis. `transition: all` pada tombol dan menu) membuat ukuran terhitung masih "bergerak"
+// saat diukur: ukuran lama ikut dianggap ukuran 100% lalu dikalikan lagi, sehingga huruf membesar berlipat
+// dan penjaga gulir mendatar menjatuhkan skala ke 100% (temuan UAT 29/11, U01). Selama mengukur dan menulis
+// ukuran, transisi halaman dimatikan sementara; tag ini dicabut lagi di akhir applyFontScale.
+let fsFreeze: HTMLStyleElement | null = null
+function freezeTransitions() {
+  if (fsFreeze) return
+  fsFreeze = document.createElement('style')
+  fsFreeze.setAttribute('data-bitsi-tmp', 'font-scale')
+  fsFreeze.textContent = '*,*::before,*::after{transition:none !important}'
+  ;(document.head || root).appendChild(fsFreeze)
+  void root.offsetWidth
+}
+function unfreezeTransitions() {
+  if (!fsFreeze) return
+  // hitung ulang gaya dulu dengan transisi mati, agar mencabut tag ini tidak memicu animasi ukuran
+  void root.scrollWidth
+  fsFreeze.remove()
+  fsFreeze = null
+}
 let fsObs: MutationObserver | null = null, fsTimer = 0, fsBusy = false
 export function applyFontScale() {
   const want = PAGE_EFFECTS ? state.fontScale : 100
   let eff = want
   fsBusy = true
+  freezeTransitions()
   restorePxScale()
   root.style.fontSize = ''
   if (want > 100) {
@@ -199,6 +220,7 @@ export function applyFontScale() {
     // penjaga: jangan sampai halaman bergulir mendatar
     while (eff > 100 && root.scrollWidth > base + 2) { eff -= 10; scaleTo(eff) }
   }
+  unfreezeTransitions()
   ui.effScale = eff
   // konten yang muncul belakangan (SPA, muat lambat) ikut diperbesar
   if (want > 100 && !fsObs && window.MutationObserver && document.body) {

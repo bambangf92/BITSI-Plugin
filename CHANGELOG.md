@@ -17,6 +17,13 @@ Memakai [Semantic Versioning](https://semver.org/lang/id/) dengan format **`MAJO
 - Perubahan dokumentasi saja tidak menaikkan versi.
 - Tag yang sudah terbit tidak dipindahkan atau dipakai ulang.
 
+## 1.0.1 (2026-11-29)
+
+### Perbaikan
+
+- Tombol A+ tidak lagi membuat huruf membesar berlipat lalu jatuh ke 100% di situs yang memakai animasi transisi ([#5](https://github.com/bambangf92/BITSI-Plugin/issues/5))
+- "Kurangi animasi" kembali mengikuti setelan kurangi gerak perangkat, pada kunjungan pertama dan setelah Reset ([#6](https://github.com/bambangf92/BITSI-Plugin/issues/6))
+
 ## 1.0.0 (2026-11-29)
 
 Versi pertama dengan penomoran `x.y.z`. Menggantikan penomoran tanggal `v2026.11.29` (versi widget `2026-11-29-vue`).

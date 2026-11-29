@@ -97,18 +97,19 @@ export function storeCustom(c: Partial<State>) {
 
 function mm(q: string) { try { return !!window.matchMedia && window.matchMedia(q).matches } catch { return false } }
 
-// Preferensi sistem: hanya kontras lebih. Mode gelap OS (keputusan 2026-11-25) dan kurangi gerak OS (keputusan 2026-11-26)
-// sengaja TIDAK diikuti: semua pengaturan mulai dalam keadaan mati sampai pengguna memilih sendiri.
+// Preferensi sistem: kontras lebih dan kurangi gerak. Mode gelap OS (keputusan 2026-11-25) sengaja TIDAK diikuti.
+// Kurangi gerak kembali diikuti mulai 1.0.1 (keputusan 2026-11-29, UAT 26.02 dan 29.01): menyangkut keamanan
+// pengguna yang peka terhadap gerak, menggantikan keputusan 2026-11-26.
 export function systemDefaults(): State {
   const s = { ...DEFAULTS }
   if (mm('(prefers-contrast: more)')) s.highContrast = true
+  if (mm('(prefers-reduced-motion: reduce)')) s.reduceMotion = true
   return s
 }
 
-// Reset: kembali ke bawaan bersih (semua mati). Keputusan 2026-11-26: "Kurangi animasi" tidak lagi
-// mengikuti setelan perangkat (menggantikan perbaikan UAT B02).
+// Reset: kembali ke bawaan perangkat (sama dengan kunjungan pertama), profil pribadi dan bahasa dipertahankan.
 export function resetState(cur: State): State {
-  return { ...DEFAULTS, customProfile: cur.customProfile, lang: cur.lang, syncSiteLang: cur.syncSiteLang, translatePage: cur.translatePage }
+  return { ...systemDefaults(), customProfile: cur.customProfile, lang: cur.lang, syncSiteLang: cur.syncSiteLang, translatePage: cur.translatePage }
 }
 
 const saved = load()
