@@ -4,13 +4,43 @@
 
 Status: **prototipe penelitian**.
 
-## Pemasangan
+## Cara memakai
 
-Salin `dist/bitsi.js` beserta folder `dist/fonts/` ke satu folder di situs Anda, lalu:
+Pilih salah satu. Widget muncul sebagai tombol aksesibilitas di kiri bawah halaman. Menu juga bisa dibuka dengan `Alt` + `Shift` + `A`.
+
+### Cara 1: satu baris dari CDN
+
+Tambahkan sebelum penutup `</body>`:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/bambangf92/BITSI-Plugin@v2026.11.29/dist/bitsi.js"
+  integrity="sha384-BAdk4smSQJHJRLRtwtSeyyEtcTO95grBxk43gMvtphzOuTKXgFWHZpwxu5La01Kr"
+  crossorigin="anonymous" defer></script>
+```
+
+Berkas dilayani jsDelivr dari rilis GitHub ini, termasuk font disleksia. Peramban pengunjung mengirim permintaan ke jsDelivr. Atribut `integrity` membuat peramban menolak berkas yang isinya berbeda; bila mengganti versi, ganti atau hapus nilainya.
+
+### Cara 2: unggah ke situs sendiri
+
+1. Unduh `bitsi-plugin-v2026.11.29.zip` dari halaman [Releases](https://github.com/bambangf92/BITSI-Plugin/releases/latest).
+2. Ekstrak, lalu unggah `bitsi.js` dan folder `fonts/` ke satu folder di situs, misalnya `/a11y/`.
+3. Tambahkan sebelum penutup `</body>`:
 
 ```html
 <script src="/a11y/bitsi.js" defer></script>
 ```
+
+Disarankan bila situs memakai Content-Security-Policy ketat atau tidak ingin bergantung pada pihak ketiga.
+
+### Di WordPress, CMS, atau framework
+
+Letakkan baris skrip di templat yang dipakai semua halaman (misalnya footer tema). Pada aplikasi satu halaman (Vue, React, dan sejenisnya), cukup muat sekali di `index.html`.
+
+### Mencabut widget
+
+Hapus baris skripnya. Untuk mencabut saat halaman berjalan, panggil `BITSI.destroy()`.
+
+## Konfigurasi
 
 Konfigurasi bersifat opsional dan ditulis sebelum skrip widget:
 
