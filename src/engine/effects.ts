@@ -95,6 +95,38 @@ function fabHits(rc: { l: number; t: number; r: number; b: number }, obs: DOMRec
   for (const o of obs) if (o.left < rc.r && o.right > rc.l && o.top < rc.b && o.bottom > rc.t) return o
   return null
 }
+const FAB_INTERACTIVE = 'a[href],button,input,select,textarea,summary,label,[role=button],[role=link],[tabindex]:not([tabindex="-1"])'
+/** jarak geser ke bawah agar tombol di posisi atas tidak menutupi elemen yang dapat diklik milik situs */
+function topClearance(pos: string) {
+  const rc = fabRect(pos), limit = window.innerHeight / 3
+  let off = 0
+  for (let i = 0; i < 4; i++) {
+    const t = rc.t + off, hits = new Set<Element>()
+    for (const x of [rc.l + 4, (rc.l + rc.r) / 2, rc.r - 4]) for (const y of [t + 4, t + 28, t + 52]) {
+      for (const e of document.elementsFromPoint(x, y)) {
+        if (inWidget(e) || e.closest(`${HOST_TAG},.ap-guide,.ap-tip,.ap-dark-layer,.ap-cf-layer,[data-ap]`)) continue
+        const it = e.closest(FAB_INTERACTIVE)
+        if (it) hits.add(it)
+      }
+    }
+    if (!hits.size) break
+    const next = Math.max(...[...hits].map(h => h.getBoundingClientRect().bottom)) + 8 - rc.t
+    if (next <= off || next > limit) break
+    off = next
+  }
+  return Math.round(off)
+}
+let fabScrollBound = false, fabRaf = 0
+function onFabScroll() {
+  if (fabRaf) return
+  fabRaf = window.requestAnimationFrame(() => { fabRaf = 0; placeFab() })
+}
+function bindFabScroll(on: boolean) {
+  if (on === fabScrollBound) return
+  fabScrollBound = on
+  if (on) window.addEventListener('scroll', onFabScroll, { passive: true })
+  else window.removeEventListener('scroll', onFabScroll)
+}
 export function placeFab() {
   let pos = state.fabPos as string, off = 0
   if (pos !== 'br' && pos !== 'bl' && pos !== 'tr' && pos !== 'tl') {
@@ -113,6 +145,12 @@ export function placeFab() {
     }
     pos = pick
   }
+  // posisi atas yang dipilih pengguna: jangan menutupi logo/tautan situs di bawah tombol (temuan UAT F02,
+  // 2026-11-30: di layar 320 px tombol kiri atas menutupi logo beranda). Dihitung ulang saat menggulir,
+  // sehingga tombol kembali ke pojok begitu logo tergulir ke luar layar.
+  const topPick = (pos === 'tl' || pos === 'tr') && state.fabPos === pos
+  if (topPick) off = topClearance(pos)
+  bindFabScroll(topPick)
   ui.pos = pos as typeof ui.pos
   ui.off = off
   root.classList.toggle('ap-pos-bl', pos === 'bl')
@@ -543,6 +581,36 @@ const SAT_INV: Record<string, string> = { low: 'saturate(2.5)', high: 'saturate(
 //    Elemen akar tidak menjadi blok acuan, jadi elemen fixed situs tetap menempel. Menu BITSI diberi filter
 //    kebalikan (matriks invers). Bila mode gelap metode filter aktif, pembalik warnanya digabung di filter yang sama.
 //  - saturasi di peramban tanpa backdrop-filter ikut filter <html> (kebalikannya hanya mendekati).
+// Firefox tidak menggambar filter SVG url(#...) pada elemen <html> (juga tidak di backdrop-filter), padahal
+// menggambarnya pada elemen biasa (temuan UAT F01, 2026-11-30: bagan identik dengan Normal). Di Firefox koreksi
+// dipasang pada kontainer teratas situs. Kontainer yang memuat elemen position:fixed tidak difilter (filter
+// menjadikannya blok acuan sehingga navbar fixed ikut tergulir); anak-anaknya yang difilter satu per satu.
+const GECKO = typeof navigator !== 'undefined' && /Firefox\//.test(navigator.userAgent)
+const CF_SKIP = `${HOST_TAG},[data-ap],.ap-guide,.ap-tip,.ap-dark-layer,script,style,link,meta,template,noscript`
+let cfRootsOn = false, cfMo: MutationObserver | null = null, cfTimer = 0
+function markCfRoots() {
+  document.querySelectorAll('[data-ap-cf]').forEach(n => n.removeAttribute('data-ap-cf'))
+  if (!cfRootsOn || !document.body) return
+  const fixed = [...document.body.querySelectorAll<HTMLElement>('*')].filter(e => !e.matches(CF_SKIP) && getComputedStyle(e).position === 'fixed')
+  const walk = (el: Element) => {
+    for (const c of Array.from(el.children)) {
+      if (c.matches(CF_SKIP)) continue
+      if (fixed.some(f => f !== c && c.contains(f))) walk(c)
+      else c.setAttribute('data-ap-cf', '')
+    }
+  }
+  walk(document.body)
+}
+function syncCfRoots(on: boolean) {
+  cfRootsOn = on
+  markCfRoots()
+  if (on && !cfMo && document.body) {
+    // halaman SPA mengganti isi: pilih ulang kontainer (perubahan atribut kita sendiri tidak memicu childList)
+    cfMo = new MutationObserver(() => { window.clearTimeout(cfTimer); cfTimer = window.setTimeout(markCfRoots, 250) })
+    cfMo.observe(document.body, { childList: true, subtree: true })
+  } else if (!on && cfMo) { cfMo.disconnect(); cfMo = null; window.clearTimeout(cfTimer) }
+}
+
 function applyColorFilter(): boolean {
   cfCounter = ''
   if (!document.body) return false
@@ -551,10 +619,14 @@ function applyColorFilter(): boolean {
   if (svg) ensureFilters()
   const url = svg ? `url(#ap-cvd-${state.colorFilter})` : ''
   const svgLayer = svg && BACKDROP_OK && CHROMIUM
+  const svgRoots = !!svg && !svgLayer && GECKO
+  if (svgRoots) root.style.setProperty('--ap-cvd-filter', url)
+  else root.style.removeProperty('--ap-cvd-filter')
+  syncCfRoots(svgRoots)
   const satLayer = !!sat && BACKDROP_OK
   const layerParts = [svgLayer ? url : '', satLayer ? sat! : ''].filter(Boolean)
   const htmlParts: { f: string; inv: string }[] = []
-  if (svg && !svgLayer) htmlParts.push({ f: url, inv: `url(#ap-cvd-inv-${state.colorFilter})` })
+  if (svg && !svgLayer && !svgRoots) htmlParts.push({ f: url, inv: `url(#ap-cvd-inv-${state.colorFilter})` })
   if (sat && !satLayer) htmlParts.push({ f: sat, inv: SAT_INV[state.saturation] || '' })
   const darkHtml = PAGE_EFFECTS && darkMethod === 'filter' && !!state.dark && !state.highContrast
   // urutan sama dengan Chromium (lapisan warna di bawah lapisan gelap): koreksi warna dulu, lalu pembalik gelap
@@ -647,6 +719,8 @@ export function teardownPage() {
   guide?.wrap.remove(); guide = null
   darkLayer?.remove(); darkLayer = null
   cfLayer?.remove(); cfLayer = null
+  syncCfRoots(false); root.style.removeProperty('--ap-cvd-filter')
+  bindFabScroll(false)
   cursorStyleEl?.remove(); cursorStyleEl = null
   document.querySelectorAll('[data-ap-skip],[data-ap-ng],[data-bitsi-bg]').forEach((n) => { n.removeAttribute('data-ap-skip'); n.removeAttribute('data-ap-ng'); n.removeAttribute('data-bitsi-bg') })
   document.querySelectorAll('svg[data-ap]').forEach(n => n.remove()); svgReady = false

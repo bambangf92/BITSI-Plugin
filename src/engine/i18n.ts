@@ -20,6 +20,8 @@ const I18N: Record<string, Record<string, string>> = { en: {
     "Teks ke suara": "Text to speech", "Teks ke suara gagal": "Text to speech failed", "Peramban ini tidak mendukung teks ke suara": "This browser does not support text to speech",
     "Tidak ada teks untuk dibaca": "No text to read", "(Silakan blok tulisan yang ingin Anda dengarkan, lalu klik \"Baca\")": "(Select the text you want to hear, then click \"Read\")",
     "Suara Bahasa Indonesia tidak ditemukan di perangkat ini; memakai suara bawaan.": "No voice for the selected language was found on this device; using the default voice.",
+    "Peramban tidak menyediakan suara untuk dibacakan. Pasang suara bahasa di pengaturan Ucapan sistem operasi; di Firefox pastikan media.webspeech.synth.enabled bernilai true (about:config), lalu muat ulang halaman.": "The browser provides no voice to read with. Install a language voice in the operating system's Speech settings; in Firefox make sure media.webspeech.synth.enabled is true (about:config), then reload the page.",
+    "Suara tidak dapat diputar": "Speech could not be played",
     "Mulai membaca": "Started reading", "Selesai membaca": "Finished reading", "Berhenti membaca": "Stopped reading",
     "Lanjut membaca": "Resumed reading", "Dijeda": "Paused", "Jeda": "Pause", "Lanjut": "Resume",
     "Reset semua pengaturan": "Reset all settings", "Menu aksesibilitas BITSI (Alt+Shift+A)": "BITSI accessibility menu (Alt+Shift+A)", "Bantuan Interaksi Teknologi Setara dan Inklusif": "Barrier-free Interface Tools for Smart Inclusion", "Menu Aksesibilitas": "Accessibility Menu",

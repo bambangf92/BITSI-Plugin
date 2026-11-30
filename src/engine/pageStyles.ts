@@ -51,6 +51,13 @@ function rules(darkMethod: DarkMethod): Record<string, string> {
       'html.ap-contrast body{background:#000 !important;color:#fff !important}',
       `html.ap-contrast body *:not(#ap-x):where(${IGN}:not(.ap-guide):not(.ap-guide *):not(.ap-tip):not(img):not(:empty):not([data-ap-skip]):not([aria-hidden=true]:not([data-aria-hidden])):not([aria-hidden=true]:not([data-aria-hidden]) *)){background-color:#000 !important;color:#fff !important;border-color:#fff !important}`,
       'html.ap-contrast body [data-ap-skip]:where(:not(.ap-guide):not(img):not(:empty)){color:#fff !important}',
+      // kolom isian: <input> selalu :empty sehingga lolos dari aturan di atas, padahal warna teksnya ikut putih
+      // dari induk (keluhan 2026-11-30: putih di atas putih). Garis dibuat dengan box-shadow agar ukuran tidak berubah;
+      // bayangan dalam hitam juga menutup latar isi-otomatis peramban.
+      `html.ap-contrast body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=image]):not([type=hidden]),textarea,select)${IGN}:not(#ap-x){background-color:#000 !important;background-image:none !important;color:#fff !important;-webkit-text-fill-color:#fff !important;caret-color:#fff !important;border-color:#fff !important;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 1000px #000 !important}`,
+      `html.ap-contrast body :is(input,textarea)${IGN}::placeholder{color:#d0d0d0 !important;-webkit-text-fill-color:#d0d0d0 !important;opacity:1 !important}`,
+      `html.ap-contrast body select${IGN} option{background-color:#000;color:#fff}`,
+      `html.ap-contrast body :is(input,textarea,select)${IGN}:focus-visible{outline:3px solid #ffff00 !important;outline-offset:2px !important}`,
       'html.ap-contrast [data-ap-ng~=self]{background-image:none !important}',
       'html.ap-contrast [data-ap-ng~=before]::before{background-image:none !important}',
       'html.ap-contrast [data-ap-ng~=after]::after{background-image:none !important}',
@@ -81,6 +88,8 @@ function rules(darkMethod: DarkMethod): Record<string, string> {
       // lapisan di bawah lapisan gelap (2147483640), penggaris, tip, dan menu
       '.ap-cf-layer{position:fixed;inset:0;pointer-events:none;z-index:2147483639}',
       `html.ap-cf body>*:not(${HOST_TAG}):not(.ap-guide):not(.ap-tip):not([data-ap]):not(.ap-dark-layer){filter:var(--ap-body-filter)}`,
+      // Firefox: koreksi buta warna pada kontainer teratas yang dipilih effects.ts (filter SVG di <html> tidak digambar)
+      '[data-ap-cf]{filter:var(--ap-cvd-filter) !important}',
     ].join('\n'),
     simple: [
       'html.ap-simple main,html.ap-simple article{max-width:38em;margin-left:auto !important;margin-right:auto !important;line-height:1.8}',

@@ -23,15 +23,17 @@ const posStyle = computed(() => {
   const s: Record<string, string> = {}
   const left = ui.pos === 'bl' || ui.pos === 'tl', top = ui.pos === 'tr' || ui.pos === 'tl'
   s[left ? 'left' : 'right'] = '16px'
-  if (top) s.top = '84px'
+  // ui.off: geseran tombol (ke atas di posisi bawah, ke bawah di posisi atas)
+  if (top) s.top = `calc(84px + ${ui.off}px)`
   else s.bottom = `calc(84px + ${ui.off}px)`
-  s.maxHeight = top ? 'calc(100vh - 110px)' : `calc(100vh - 110px - ${ui.off}px)`
+  s.maxHeight = `calc(100vh - 110px - ${ui.off}px)`
+  s['--ap-off'] = `${ui.off}px`
   return s
 })
 </script>
 
 <template>
-  <div id="ap-panel" class="ap-panel fixed z-[2147483647] flex w-[min(420px,calc(100vw-32px))] flex-col overflow-hidden rounded-3xl bg-white text-ink shadow-panel max-[480px]:max-h-[min(calc(100vh-110px),68vh)]! [@media(max-height:340px)]:top-2! [@media(max-height:340px)]:bottom-2! [@media(max-height:340px)]:max-h-none!"
+  <div id="ap-panel" class="ap-panel fixed z-[2147483647] flex w-[min(420px,calc(100vw-32px))] flex-col overflow-hidden rounded-3xl bg-white text-ink shadow-panel max-[480px]:max-h-[min(calc(100vh-110px-var(--ap-off,0px)),68vh)]! [@media(max-height:340px)]:top-2! [@media(max-height:340px)]:bottom-2! [@media(max-height:340px)]:max-h-none!"
     role="dialog" :aria-label="$t('Menu aksesibilitas BITSI')" :style="posStyle">
     <!-- kepala panel: kobalt, logo, Reset, tutup -->
     <div class="flex flex-none items-start justify-between gap-3 bg-cobalt py-[18px] pr-4 pl-[22px] text-white max-[480px]:py-3 max-[480px]:pr-3 max-[480px]:pl-4 [@media(max-height:520px)]:py-2 [@media(max-height:520px)]:pr-2.5 [@media(max-height:520px)]:pl-4">

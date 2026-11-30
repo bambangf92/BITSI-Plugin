@@ -56,24 +56,50 @@ function ttsNext(run: number) {
   const v = pickVoice()
   if (v) { u.voice = v; u.lang = v.lang } else u.lang = speechLang()
   u.rate = state.ttsRate
-  u.onend = () => ttsNext(run)
+  let started = false
+  u.onstart = () => { started = true }
+  u.onend = () => { started = true; ttsNext(run) }
   u.onerror = (e) => {
     if (e && (e.error === 'canceled' || e.error === 'interrupted')) return
     announce('Teks ke suara gagal'); ui.ttsActive = false
+    if (e && e.error === 'not-allowed') ui.voiceNote = NO_VOICE
   }
   synth.speak(u)
+  // penjaga: status "membaca" tanpa suara yang benar-benar dimulai (UAT T01, Firefox tanpa suara terpasang)
+  window.setTimeout(() => {
+    if (run !== ttsRun || started || ui.ttsPaused || !ui.ttsActive) return
+    synth.cancel(); ttsRun++; ttsQueue = []
+    ui.ttsActive = false
+    ui.voiceNote = NO_VOICE
+    announce('Suara tidak dapat diputar')
+  }, 5000)
 }
-export function ttsStart() {
+const NO_VOICE = 'Peramban tidak menyediakan suara untuk dibacakan. Pasang suara bahasa di pengaturan Ucapan sistem operasi; di Firefox pastikan media.webspeech.synth.enabled bernilai true (about:config), lalu muat ulang halaman.'
+/** daftar suara sering kosong sesaat setelah halaman dimuat (Firefox, Chrome): tunggu voiceschanged sebentar */
+function waitVoices(ms = 1500): Promise<number> {
+  if (!synth) return Promise.resolve(0)
+  const n = (synth.getVoices() || []).length
+  if (n) return Promise.resolve(n)
+  return new Promise((res) => {
+    const done = () => { synth.removeEventListener?.('voiceschanged', done); window.clearTimeout(t); res((synth.getVoices() || []).length) }
+    const t = window.setTimeout(done, ms)
+    synth.addEventListener?.('voiceschanged', done)
+  })
+}
+export async function ttsStart() {
   if (!ttsSupported) { announce('Peramban ini tidak mendukung teks ke suara'); return }
   ttsStop(true)
   const text = ttsText()
   if (!text) { announce('Tidak ada teks untuk dibaca'); return }
+  const run = ++ttsRun
+  const nVoices = await waitVoices()
+  if (run !== ttsRun) return
   ttsQueue = ttsChunks(text)
   ui.ttsPaused = false
-  ui.voiceNote = pickVoice() ? '' : 'Suara Bahasa Indonesia tidak ditemukan di perangkat ini; memakai suara bawaan.'
+  ui.voiceNote = !nVoices ? NO_VOICE : pickVoice() ? '' : 'Suara Bahasa Indonesia tidak ditemukan di perangkat ini; memakai suara bawaan.'
   announce('Mulai membaca')
   ui.ttsActive = true
-  ttsNext(++ttsRun)
+  ttsNext(run)
 }
 export function ttsStop(silent = false) {
   ttsRun++; ttsQueue = []; ui.ttsPaused = false

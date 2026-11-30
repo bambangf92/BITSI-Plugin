@@ -19,7 +19,7 @@ const fab = ref<HTMLButtonElement | null>(null)
 // agar posisi fixed tetap benar. Kelasnya: [filter:var(--bitsi-counter,none)] pada tombol, panel, daftar pilihan, tooltip.
 const fabStyle = computed(() => {
   const left = ui.pos === 'bl' || ui.pos === 'tl', top = ui.pos === 'tr' || ui.pos === 'tl'
-  return { [left ? 'left' : 'right']: '16px', [top ? 'top' : 'bottom']: top ? '16px' : `calc(16px + ${ui.off}px)` }
+  return { [left ? 'left' : 'right']: '16px', [top ? 'top' : 'bottom']: `calc(16px + ${ui.off}px)` }
 })
 
 function openPanel() {

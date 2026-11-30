@@ -17,6 +17,15 @@ Memakai [Semantic Versioning](https://semver.org/lang/id/) dengan format **`MAJO
 - Perubahan dokumentasi saja tidak menaikkan versi.
 - Tag yang sudah terbit tidak dipindahkan atau dipakai ulang.
 
+## 1.0.2 (2026-11-30)
+
+### Perbaikan
+
+- Kolom isian (teks, area teks, pilihan) kini berlatar hitam dengan teks putih saat Kontras tinggi aktif, sehingga isinya tidak lagi putih di atas putih ([#7](https://github.com/bambangf92/BITSI-Plugin/issues/7))
+- Koreksi buta warna (protanopia, deuteranopia, tritanopia, dan profil Buta warna merah-hijau) kini benar-benar mengubah warna halaman di Firefox ([#8](https://github.com/bambangf92/BITSI-Plugin/issues/8))
+- Tombol menu di posisi kiri atas atau kanan atas bergeser ke bawah agar tidak menutupi logo atau tautan situs, dan kembali ke pojok saat halaman digulir ([#9](https://github.com/bambangf92/BITSI-Plugin/issues/9))
+- Teks ke suara menunggu daftar suara peramban dimuat dan memberi petunjuk bila peramban tidak menyediakan suara, alih-alih tampak membaca tanpa bunyi ([#10](https://github.com/bambangf92/BITSI-Plugin/issues/10))
+
 ## 1.0.1 (2026-11-29)
 
 ### Perbaikan
