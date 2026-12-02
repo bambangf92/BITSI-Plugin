@@ -95,7 +95,17 @@ function fabHits(rc: { l: number; t: number; r: number; b: number }, obs: DOMRec
   for (const o of obs) if (o.left < rc.r && o.right > rc.l && o.top < rc.b && o.bottom > rc.t) return o
   return null
 }
-const FAB_INTERACTIVE = 'a[href],button,input,select,textarea,summary,label,[role=button],[role=link],[tabindex]:not([tabindex="-1"])'
+/** jarak geser ke atas agar tombol di pojok bawah berada di atas elemen fixed situs di pojok yang sama; 0 bila tidak perlu */
+function stackAbove(pos: string, obs: DOMRect[]) {
+  let off = 0, tries = 0, hit = fabHits(fabRect(pos, 0), obs)
+  while (hit && tries++ < 4) {
+    if (hit.top < window.innerHeight / 2) return 0
+    off = Math.max(off, window.innerHeight - hit.top + 12 - 16)
+    hit = fabHits(fabRect(pos, off), obs)
+  }
+  return hit ? 0 : Math.round(off)
+}
+const FAB_INTERACTIVE ='a[href],button,input,select,textarea,summary,label,[role=button],[role=link],[tabindex]:not([tabindex="-1"])'
 /** jarak geser ke bawah agar tombol di posisi atas tidak menutupi elemen yang dapat diklik milik situs */
 function topClearance(pos: string) {
   const rc = fabRect(pos), limit = window.innerHeight / 3
@@ -133,17 +143,12 @@ export function placeFab() {
     const obs = fabObstacles(), order = ['br', 'bl', 'tr', 'tl']
     let pick: string | null = null
     for (const o of order) if (!fabHits(fabRect(o), obs)) { pick = o; break }
-    if (!pick) {
-      pick = 'br'
-      let tries = 0, hit = fabHits(fabRect('br', 0), obs)
-      while (hit && tries++ < 4) {
-        if (hit.top < window.innerHeight / 2) { off = 0; break }
-        off = Math.max(off, window.innerHeight - hit.top + 12 - 16)
-        hit = fabHits(fabRect('br', off), obs)
-      }
-      if (hit) off = 0
-    }
+    if (!pick) { pick = 'br'; off = stackAbove('br', obs) }
     pos = pick
+  } else if (pos === 'bl' || pos === 'br') {
+    // posisi bawah yang dipilih (termasuk bawaan kiri bawah): bila pojok itu sudah dipakai tombol mengambang situs,
+    // mis. widget aksesibilitas lain, tombol BITSI naik tepat di atasnya agar keduanya dapat diklik (temuan uji 3 Des 2026, P1)
+    off = stackAbove(pos, fabObstacles())
   }
   // posisi atas yang dipilih pengguna: jangan menutupi logo/tautan situs di bawah tombol (temuan UAT F02,
   // 2026-11-30: di layar 320 px tombol kiri atas menutupi logo beranda). Dihitung ulang saat menggulir,
@@ -216,7 +221,9 @@ function scalePx(eff: number, base: Map<HTMLElement, [number, number]>) {
     fsOrig.set(e, { fs: e.style.getPropertyValue('font-size'), fsP: e.style.getPropertyPriority('font-size'), lh: e.style.getPropertyValue('line-height'), lhP: e.style.getPropertyPriority('line-height') })
     e.style.setProperty('font-size', (fs0 * k).toFixed(2) + 'px', 'important')
     // line-height px yang tidak ikut membesar membuat baris bertumpuk
-    if (lh0) e.style.setProperty('line-height', (lh0 * k).toFixed(2) + 'px', 'important')
+    // tanpa !important: gaya inline tetap mengalahkan CSS situs biasa, tetapi pengguna, ekstensi peramban,
+    // dan Spasi teks BITSI masih dapat menimpanya (WCAG 1.4.12, axe avoid-inline-spacing; temuan uji 3 Des 2026, P2)
+    if (lh0) e.style.setProperty('line-height', (lh0 * k).toFixed(2) + 'px')
     e.setAttribute('data-ap-fs', '')
   }
 }

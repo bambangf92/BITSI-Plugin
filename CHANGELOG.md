@@ -17,6 +17,14 @@ Memakai [Semantic Versioning](https://semver.org/lang/id/) dengan format **`MAJO
 - Perubahan dokumentasi saja tidak menaikkan versi.
 - Tag yang sudah terbit tidak dipindahkan atau dipakai ulang.
 
+## 1.0.3 (2026-12-03)
+
+### Perbaikan
+
+- Tombol menu di pojok bawah naik tepat di atas tombol mengambang milik situs, misalnya widget aksesibilitas lain, sehingga keduanya dapat diklik ([#11](https://github.com/bambangf92/BITSI-Plugin/issues/11))
+- Pembesaran teks tidak lagi mengunci jarak baris dengan `!important`, sehingga jarak baris masih dapat diatur pengguna dan fitur Spasi teks ([#12](https://github.com/bambangf92/BITSI-Plugin/issues/12))
+- Tautan lompat milik situs yang dibungkus elemen lain kini dikenali, sehingga tetap menjadi perhentian Tab pertama sebelum tombol menu ([#13](https://github.com/bambangf92/BITSI-Plugin/issues/13))
+
 ## 1.0.2 (2026-11-30)
 
 ### Perbaikan

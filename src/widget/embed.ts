@@ -13,7 +13,7 @@ import widgetCss from './widget.css?inline'
 import BitsiWidget from './BitsiWidget.vue'
 
 // Semantic Versioning (x.y.z). Harus sama dengan "version" di package.json plugin; build gagal bila berbeda.
-export const VERSION = '1.0.2'
+export const VERSION = '1.0.3'
 
 // harus dibaca saat skrip sedang dievaluasi (untuk mencari folder fonts/ di samping berkas skrip)
 captureScriptSrc((document.currentScript as HTMLScriptElement | null)?.src || '')
@@ -79,11 +79,16 @@ export function mountBitsi(): BitsiApi | null {
   shadow.appendChild(mountPoint)
 
   // Menu ditaruh sebagai elemen pertama <body> (tab-stop pertama), tetapi SETELAH tautan lompat milik situs bila ada.
+  // Tautan lompat sering dibungkus elemen kecil (mis. Drupal: <div id="skip-link"><a href="#main-content">),
+  // jadi pembungkus yang hanya berisi tautan lompat juga dikenali (temuan uji 3 Des 2026, P7).
+  const isSkip = (a: Element) => a.tagName === 'A' && /^#/.test(a.getAttribute('href') || '') &&
+    /(lompat|loncat|lewati|skip|jump)/i.test((a.textContent || '') + ' ' + a.className + ' ' + (a.getAttribute('aria-label') || ''))
   const kids = document.body.children
   let after: Element | null = null
   for (let i = 0; i < kids.length && i < 6; i++) {
     const k = kids[i]!
-    if (k.tagName === 'A' && /^#/.test(k.getAttribute('href') || '') && /(lompat|loncat|lewati|skip|jump)/i.test((k.textContent || '') + ' ' + k.className)) after = k
+    if (isSkip(k)) after = k
+    else if (k.querySelectorAll('a,button,input,select,textarea,[tabindex]').length <= 3 && [...k.querySelectorAll('a[href^="#"]')].some(isSkip)) after = k
   }
   document.body.insertBefore(host, after ? after.nextSibling : document.body.firstChild)
   hostEl = host
